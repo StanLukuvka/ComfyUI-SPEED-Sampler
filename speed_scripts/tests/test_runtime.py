@@ -96,9 +96,30 @@ def test_delta_custom_places_boundaries_from_the_power_spectrum(scales, fit, ste
     guider = EchoGuider()
     out, _ = _run(cfg, guider, latent=make_latent(h=hw[0], w=hw[1]), sigmas=sigmas)
 
-    for actual, wanted in zip(guider.sigma_calls, expected_stage_sigmas(sigmas, boundaries, scales), strict=True):
+    # A stage without steps never reaches the sampler; its boundary is still aligned.
+    stages = [stage for stage in expected_stage_sigmas(sigmas, boundaries, scales) if len(stage) > 1]
+    for actual, wanted in zip(guider.sigma_calls, stages, strict=True):
         assert actual == pytest.approx(wanted)
     assert tuple(out["samples"].unbind()[0].shape[-2:]) == hw
+
+
+def test_two_switches_on_one_step_match_a_run_without_the_middle_size():
+    """The middle stage has no steps, so its state moves on without the sampler (LCM fails on one sigma)."""
+    sigmas = torch.linspace(1.0, 0.0, 11)
+    shared = SpeedConfig(scales=(.25, .5, 1.0), transition_steps=(), transition_mode="delta_custom",
+                         noise_policy="coupled_full_grid", **_SPREAD_FIT)
+    assert plan_stages(shared, sigmas, (2, 8, 8)).transition_steps == (1, 1)
+    guiders = []
+    for config in (shared, _cfg((.25, 1.0), (1,), noise_policy="coupled_full_grid")):
+        guiders.append(EchoGuider(video_offset=.5))
+        _run(config, guiders[-1], sigmas=sigmas)
+    with_middle, without = guiders
+
+    assert [len(stage) for stage in with_middle.sigma_calls] == [2, 10]
+    for actual, wanted in zip(with_middle.sigma_calls, without.sigma_calls, strict=True):
+        assert actual == pytest.approx(wanted)
+    for actual, wanted in zip(with_middle.noise[-1], without.noise[-1], strict=True):  # video, audio
+        assert torch.allclose(actual, wanted, atol=1e-4)
 
 
 def test_plan_stages_reads_thw_from_the_main_streams_last_axes():

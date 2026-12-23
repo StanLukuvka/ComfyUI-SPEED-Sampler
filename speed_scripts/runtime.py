@@ -256,30 +256,37 @@ def run_stages(
 
     try:
         for stage_idx, global_end in enumerate(transition_steps):
-            stage_h, stage_w, _ = stage_shapes[stage_idx]
-            walker.apply_stage(stage_h, stage_w)
+            if global_end > global_start:
+                stage_h, stage_w, _ = stage_shapes[stage_idx]
+                walker.apply_stage(stage_h, stage_w)
 
-            stage_sigmas = working_sigmas[global_start : global_end + 1]
-            callback = preview_guard.callback(
-                stock_callback,
-                x0_output,
-                global_done,
-                global_total,
-            )
-            public = guider.sample(
-                stage_start_pub,
-                stage_start_latent,
-                sampler,
-                stage_sigmas,
-                denoise_mask=noise_mask,
-                callback=callback,
-                disable_pbar=disable_pbar,
-                seed=noise.seed,
-            )
-            global_done += len(stage_sigmas) - 1
+                stage_sigmas = working_sigmas[global_start : global_end + 1]
+                callback = preview_guard.callback(
+                    stock_callback,
+                    x0_output,
+                    global_done,
+                    global_total,
+                )
+                public = guider.sample(
+                    stage_start_pub,
+                    stage_start_latent,
+                    sampler,
+                    stage_sigmas,
+                    denoise_mask=noise_mask,
+                    callback=callback,
+                    disable_pbar=disable_pbar,
+                    seed=noise.seed,
+                )
+                global_done += len(stage_sigmas) - 1
 
-            boundary_sigma = float(working_sigmas[global_end])
-            internal_main, internal_extra = family.to_internal(public, boundary_sigma)
+                boundary_sigma = float(working_sigmas[global_end])
+                internal_main, internal_extra = family.to_internal(public, boundary_sigma)
+            else:
+                # Two switches on one step leave this size no steps. Skip only the sampler call,
+                # because LCM fails on a single sigma; both switches run, so a seed keeps its noise.
+                log.info("[SPEED] stage %d gets no steps: two switches share step %d", stage_idx + 1, global_end)
+                boundary_sigma = float(working_sigmas[global_end])
+                internal_main, internal_extra = transitioned_main, transitioned_extra
 
             ratio = scales[stage_idx + 1] / scales[stage_idx]
             if config.sigma_policy == "canonical":

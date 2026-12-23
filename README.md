@@ -165,7 +165,7 @@ Most samplers work. The ones that don't, on H3:
 
 - Swap the **SamplerCustomAdvanced** after `MiniMaxH3ImageConditioning` for **SPEED Sampler**; it detects the H3-Image model by itself and keeps your guider and sampler (e.g. SamplerLCM).
 - Reference pictures (`minimax_refs`) stay full size at every stage; only the image being made is resized.
-- Run Sigma Harvest on the same graph first. One tested case (2720×1536, SamplerLCM, 6 steps): 31.1 s against 34.7 s stock with 2 stages at Δ 0.05. Use 2 stages: with 6 steps, 3 stages put both switches on one step and fail.
+- Run Sigma Harvest on the same graph first. One tested case (2720×1536, SamplerLCM, 6 steps): 31.1 s against 34.7 s stock with 2 stages at Δ 0.05. Use 2 stages: with 6 steps, 3 stages put both switches on one step, so the middle size gets no steps.
 
 ## LTX-2.x audio+video
 
