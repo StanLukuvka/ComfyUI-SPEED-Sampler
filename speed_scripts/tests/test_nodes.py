@@ -268,13 +268,14 @@ def test_manual_runs_its_schedule_with_the_given_sampler(steps, kwargs, boundari
 def test_automatic_runs_every_stage_with_the_given_sampler():
     sampler = StubSampler("heun")
     guider = EchoGuider()
+    # FIT on the default tiny latent puts both switches on one step, so the middle stage would not run.
     out, _ = _node(AUTOMATIC)().sample(
-        noise=EchoNoise(), guider=guider, sampler=sampler, sigmas=torch.linspace(1.0, 0.0, 11),
-        latent_image=make_latent(), stages=3, **FIT,
+        noise=EchoNoise(), guider=guider, sampler=sampler, sigmas=torch.linspace(1.0, 0.0, 21),
+        latent_image=make_latent(h=44, w=80), stages=3, noise_amplitude=219.48, noise_decay_exponent=2.42,
     )
-    assert guider.latent_sizes == [(3, 3), (5, 5), (8, 8)]
+    assert guider.latent_sizes == [(15, 27), (29, 53), (44, 80)]
     assert all(seen is sampler for seen in guider.samplers) and len(guider.samplers) == 3
-    assert tuple(out["samples"].unbind()[0].shape[-2:]) == (8, 8)
+    assert tuple(out["samples"].unbind()[0].shape[-2:]) == (44, 80)
 
 
 @pytest.mark.parametrize(
