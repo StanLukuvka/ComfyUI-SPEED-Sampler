@@ -102,7 +102,7 @@ SPEED_AUTOMATIC_WIDGETS: dict[str, tuple[Any, dict[str, Any]]] = {
         ["direct_coarse", "coupled_full_grid"],
         {
             "default": "direct_coarse",
-            "tooltip": "direct_coarse: start on coarse-size noise and fill each new frequency band from seeded noise at every transition. coupled_full_grid: take all bands from one full-resolution noise field, the one a plain SamplerCustomAdvanced run draws at the same seed. That kept the plain run's scene on the tested image models, but not on H3 with the turbo LoRA. On H3 video it saved only 5-10%, against 15-30% for direct_coarse.",
+            "tooltip": "direct_coarse: start on coarse-size noise and fill each new frequency band from seeded noise at every transition. coupled_full_grid: take all bands from one full-resolution noise field, the one a plain SamplerCustomAdvanced run draws at the same seed. That kept the plain run's scene on image models at 20 and 52 steps, but not on H3 with the turbo LoRA at 6. On H3 video it saved only 5-10%, against 15-30% for direct_coarse.",
         },
     ),
     "Tolerance (Delta)": (
@@ -154,7 +154,7 @@ SPEED_MANUAL_WIDGETS: dict[str, tuple[Any, dict[str, Any]]] = {
         ["direct_coarse", "coupled_full_grid"],
         {
             "default": "direct_coarse",
-            "tooltip": "direct_coarse: start on coarse-size noise and fill each new frequency band from seeded noise at every transition. coupled_full_grid: take all bands from one full-resolution noise field, the one a plain SamplerCustomAdvanced run draws at the same seed. That kept the plain run's scene on the tested image models, but not on H3 with the turbo LoRA. On H3 video it saved only 5-10%, against 15-30% for direct_coarse.",
+            "tooltip": "direct_coarse: start on coarse-size noise and fill each new frequency band from seeded noise at every transition. coupled_full_grid: take all bands from one full-resolution noise field, the one a plain SamplerCustomAdvanced run draws at the same seed. That kept the plain run's scene on image models at 20 and 52 steps, but not on H3 with the turbo LoRA at 6. On H3 video it saved only 5-10%, against 15-30% for direct_coarse.",
         },
     ),
     "seed_offset": (
