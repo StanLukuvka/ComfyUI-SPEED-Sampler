@@ -159,7 +159,7 @@ Most samplers work. The ones that don't, on H3:
 | [`image_krea2_SPEED.json`](workflows/image_krea2_SPEED.json) | Krea 2 | KSampler | `coupled_full_grid` | euler, simple, 52 steps | 3 stages, Δ 0.05, A 9.7616, β 0.6308 |
 
 > [!NOTE]
-> `noise_policy` decides where the extra detail comes from at each switch. `coupled_full_grid` takes it from the same seeded noise a plain SamplerCustomAdvanced run uses, so it keeps that run's composition at the same seed. `direct_coarse` (the default) draws its own, so the picture differs from a plain run. On H3 video `coupled_full_grid` saved only 5–10 %, against 15–30 % for `direct_coarse`.
+> `noise_policy` decides where the extra detail comes from at each switch. `coupled_full_grid` takes it from the same seeded noise a plain SamplerCustomAdvanced run uses. That can keep the picture close to a plain run at the same seed, but it isn't a match. The models in the [image evidence](evidence/image_evidence/README.md) (20 and 52 steps) kept the scene while details changed. On H3 with the turbo LoRA (6 steps), two test clips differed from the plain run about as much as another seed does. `direct_coarse` (the default) draws its own noise, so the picture differs from a plain run. On H3 video `coupled_full_grid` saved only 5–10 %, against 15–30 % for `direct_coarse`.
 
 ## MiniMax-H3-Image
 
